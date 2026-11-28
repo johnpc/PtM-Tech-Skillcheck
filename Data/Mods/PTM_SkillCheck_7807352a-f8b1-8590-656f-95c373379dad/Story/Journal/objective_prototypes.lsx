@@ -53,7 +53,7 @@
                     </children>
                 </node>
                 <node id="Objective">
-                    <attribute id="Description" type="TranslatedString" handle="h42fb6883g6ba6g4864g8468g3ffa15764670" version="1"/>
+                    <attribute id="Description" type="TranslatedString" handle="hf48b8db7g5c70g48c6g9bb1g31fc8677f2b7" version="1"/>
                     <attribute id="ObjectiveID" type="FixedString" value="SC_GAMEPLAY_TavernEntry_COMPLETION"/>
                     <attribute id="Priority" type="int32" value="1000000"/>
                     <attribute id="QuestID" type="FixedString" value="SC_GAMEPLAY_TavernEntry"/>

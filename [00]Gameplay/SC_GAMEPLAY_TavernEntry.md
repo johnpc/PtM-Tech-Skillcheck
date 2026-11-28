@@ -15,7 +15,24 @@ PtM technical skillcheck, Gameplay task. Branch `feature/TavernGuardEntry`. Auth
 | Lockpick | Use thieves' tools on the door | The door has lock DC 18 (`Act1_VeryHard`). Possible, but hard on purpose. |
 | Discreet | Walk the alley along the west wall | An event trigger asks for a passive Perception roll (DC 10). On success Osiris reveals a hidden button. Pressing it unlocks the front door. |
 
-The side door on the west wall is locked with a key that does not exist, so it can't be used to skip the guard.
+The side door (west wall) and the back door (north wall) are locked with a key that does not exist. Like the front
+door they can still be lockpicked at DC 18 (thieves' tools are BG3's universal fallback), but there is no free way
+round the guard.
+
+### Design choices
+- **Stats drive the checks and the fight.** Brannoc is dutiful but not clever (WIS 13, INT 10) and has no charm or
+  presence (CHA 8): talking him round takes effort (Persuasion DC 12), while a threat lands easily (Intimidation DC
+  10). Failing the threat means fighting a level 3 guard with 30 HP and AC 17 (scale mail and shield), armed with a longsword: the Force route is the
+  costly one.
+- **One try each.** A failed Persuasion sets `SC_GAMEPLAY_TavernGuard_PersuadeFailed` on the character who failed, so that character can't
+  re-roll. The flag is per character on purpose: in a full party, each companion gets their own attempt, as in
+  Larian's dialogs. `SC_GAMEPLAY_TavernGuard_Met` is Global, so the whole party gets the "You again" greeting.
+- **The Perception roll is passive and once per character** (`DB_SC_GAMEPLAY_HiddenButtonRolled`). A full party gets
+  up to four chances. If everyone fails, the button stays hidden, but the dialog and the key routes still work, so
+  nothing softlocks.
+- **Every route leaves the world consistent.** Whichever way the door opens, `SC_GAMEPLAY_TavernFrontDoor_Opened` completes the journal
+  quest. Key, button and locks are re-applied on `LevelGameplayStarted`, so a level reload never duplicates the key
+  or re-hides a button that has already been found.
 
 ## Pieces and how they connect
 
@@ -36,7 +53,7 @@ The side door on the west wall is locked with a key that does not exist, so it c
   `CharacterVisualResourceID` with the Flaming Fist uniform (visual of `CINE_Human_Male_FlamingFist`).
 - Stats entry `SC_GAMEPLAY_TavernGuard` (`Public/.../Stats/Generated/Data/Character.txt`, editor copy in `Editor/.../Stats/Stats/Character.stats`),
   `using "CHA_Bandit_Human_Melee"`: Level 3, Strength 16, Dexterity 12, Constitution 14, Intelligence 10, Wisdom 13, Charisma 8, Vitality 30, Armor 16.
-- The guard carries the door key. Osiris adds it at story start with `TemplateAddTo`, so it drops on death and can be pickpocketed.
+- The guard carries the door key. Osiris gives it to him with `TemplateAddTo` on `LevelGameplayStarted` (an item made in INIT does not survive the level load), so it drops on death and can be pickpocketed.
 
 ### Dialog
 - `Story/Dialogs/SC_GAMEPLAY_TavernGuard.lsj` (editor), `Story/DialogsBinary/SC_GAMEPLAY_TavernGuard.lsf` (compiled), DialogBank resource `78a6aab7-93d9-4176-ab03-7472f7e17555`.
@@ -57,22 +74,49 @@ The side door on the west wall is locked with a key that does not exist, so it c
 | SC_GAMEPLAY_TavernGuard_GaveKey | Player | dialog, Intimidation success | Osiris: key to player; dialog: "you've got the key" greeting |
 | SC_GAMEPLAY_TavernGuard_Hostile | Player | dialog, Intimidation failure | Osiris: hostile and combat |
 | SC_GAMEPLAY_TavernGuard_PersuadeFailed | Player | dialog, Persuasion failure | dialog, hides the Persuasion line |
-| SC_GAMEPLAY_HiddenButton_Found | Global | Osiris, Perception success | (marker for other scripts) |
+| SC_GAMEPLAY_HiddenButton_Found | Global | Osiris, Perception success | journal: starts or updates the quest |
+| SC_GAMEPLAY_TavernFrontDoor_Opened | Global | Osiris, front door opened by any route | journal: completes the quest |
 
 ### Locked door and key
-- Front door `91e2f5fa-0be3-4f95-b23b-61c68a4965cb` gets `Key = SC_GAMEPLAY_TavernFrontDoor` and `LockDifficultyClassID = Act1_VeryHard (18)`. Osiris also calls `Lock()` at init.
+- Front door `91e2f5fa-0be3-4f95-b23b-61c68a4965cb` gets `Key = SC_GAMEPLAY_TavernFrontDoor` and `LockDifficultyClassID = Act1_VeryHard (18)`. The side and back doors get `Key = SC_GAMEPLAY_NoKey` (no such key exists) and the same DC. All three locks live in the level data: a level reload resets level objects, so an Osiris `Lock()` in INIT would be lost.
 - Key root template `SC_GAMEPLAY_Key_TavernFrontDoor` (`def0bf10-6dbc-42d0-9fe6-b5630e284345`), child of `PUZ_GEN_Key_Silver_A`, with `Key = SC_GAMEPLAY_TavernFrontDoor` and `IsKey`.
 
 ### Hidden button
-- Item `SC_GAMEPLAY_HiddenButton_TavernSide` (`1ff1073a-4f00-4669-b2ad-219adc6c296c`), template `PUZ_GEN_Button_B`, on the west wall. Hidden at init with `SetVisible(0)` and `SetCanInteract(0)`.
+- Item `SC_GAMEPLAY_HiddenButton_TavernSide` (`1ff1073a-4f00-4669-b2ad-219adc6c296c`), root template `SC_GAMEPLAY_HiddenButton_TavernSide` (child of `PUZ_GEN_Button_A`, same visual and physics as the integration branch button), on the west wall. Hidden with `SetVisible(0)` and `SetCanInteract(0)` on `LevelGameplayStarted` until it has been found.
 - Event trigger `SC_GAMEPLAY_HiddenButton_PerceptionTrigger` (`cf48cacc-82e6-42ce-8fb2-02a70b50f203`) along that wall. `EnteredTrigger` calls `RequestPassiveRoll(..., "Perception", Act1_Medium)` once per character.
 - `RollResult` success reveals the button. `UseFinished` on the button calls `Unlock(door)`.
 
 ### Osiris
 - Goal `Story/RawFiles/Goals/SC_GAMEPLAY_TavernEntry.txt`, parent `__Start`.
-- INIT: lock both doors, give the guard the key, hide the button, `PROC_TriggerRegisterForPlayers` on the Perception trigger
+- INIT: `PROC_TriggerRegisterForPlayers` on the Perception trigger
   (without it `EnteredTrigger` never fires for the party).
-- KB: one rule per dialog flag, then the Perception trigger, the roll result and the button use.
+- KB: the key (given on `LevelGameplayStarted`, tracked from `TemplateAddedTo`, marked taken on `AddedTo` a player),
+  one rule per dialog flag (the guard turns hostile on `DialogEnded` via `PROC_MakeNPCHostile`; relation changes
+  made mid-dialog are ignored), then
+  the Perception trigger, the roll result and the button use. A last rule sets
+  `SC_GAMEPLAY_TavernFrontDoor_Opened` when the front door opens by any route.
+
+### Journal and map markers
+- `Story/Journal/quest_prototypes.lsx`: quest `SC_GAMEPLAY_TavernEntry` ("Get into the Lucky Tankard"). Each quest step has a
+  `DialogFlagGUID`, so setting a flag updates the journal with no Osiris code.
+
+| Step | Flag | Effect |
+|---|---|---|
+| MetGuard | `SC_GAMEPLAY_TavernGuard_Met` | unlocks the quest (`UnlockDisable` 1) |
+| FoundButton | `SC_GAMEPLAY_HiddenButton_Found` | also unlocks the quest (`UnlockDisable` 1): the hidden-button route can skip Brannoc entirely |
+| GotKey | `SC_GAMEPLAY_TavernGuard_GaveKey` | update |
+| GuardHostile | `SC_GAMEPLAY_TavernGuard_Hostile` | update |
+| LetIn / DoorOpened | `SC_GAMEPLAY_TavernGuard_LetIn` / `SC_GAMEPLAY_TavernFrontDoor_Opened` | completes the quest (`UnlockDisable` 2) |
+
+- `objective_prototypes.lsx` holds the objective lines. `Markers/*.lsx` pins the active objective on the map and
+  minimap: the guard (get in / take his key), the door (use the key), the hidden button (press it).
+- `questcategory_prototypes.lsx` adds a "Path to Menzoberranzan: Skill Check" journal category.
+
+### Debug goal (test tooling, not gameplay, OFF by default)
+`SC_GAMEPLAY_TavernEntry_Debug` does nothing until you opt in. Uncomment `DB_SC_GAMEPLAY_DebugSpawn(...)` in its INIT to start
+next to the guard, and `DB_SC_GAMEPLAY_Debug(1)` for DebugText traces of the dialog lifecycle and every quest flag.
+With Script Extender, the TextEvents `sc_door`, `sc_wall`, `sc_reset` and `sc_debug_on`/`sc_debug_off` also work.
+Safe to delete before merging: the gameplay goal does not depend on it.
 
 ## Testing
 1. Load `GAMEPLAY_Tavern`, enter game mode, walk to the south door: it is locked.
@@ -80,6 +124,16 @@ The side door on the west wall is locked with a key that does not exist, so it c
 3. Reload level. Persuasion success: door opens. Intimidation success: key in inventory, door opens with it.
    Intimidation failure: combat, loot the key from the body.
 4. Reload level. Walk along the west wall: Perception roll, the "Loose Brick" button appears, press it, door unlocks.
+5. Open the journal (J): "Get into the Lucky Tankard" tracks each route and completes when the door opens.
+
+Toolkit gotchas that look like bugs in this content but aren't:
+- Close the story editor's "BUILD SUCCESS" window before entering game mode. While it is open, NPC dialogs start
+  with no UI and the party is locked.
+- A story build doesn't reach the running session: use File > Reload level and story, then File > Reload level.
+- The first game-mode session after File > Reload level and story can also start dialogs without UI. Leave game
+  mode, File > Reload level, and enter game mode again before talking to anyone.
+- Keys land in the holder's Keychain, which `GetItemByTemplateInInventory` doesn't search. The goal stores the key
+  instance from `TemplateAddedTo` in `DB_SC_GAMEPLAY_TavernKey` and moves that.
 
 ## Notes
 - The level's AI grid is not in git (`.gitignore` excludes `aigrid*.data`). After cloning, regenerate it in the AIGrid
