@@ -145,21 +145,17 @@
 													{
 														"UUID": {
 															"type": "FixedString",
-															"value": "1655ce3b-ebf2-4fdb-b6b3-78674aaa914e"
+															"value": "455ededc-4640-44ed-bef1-7091bb35ac8f"
 														},
 														"value": {
 															"type": "bool",
 															"value": true
-														},
-														"paramval": {
-															"type": "int32",
-															"value": 1
 														}
 													}
 												],
 												"type": {
 													"type": "FixedString",
-													"value": "Object"
+													"value": "Global"
 												}
 											}
 										]

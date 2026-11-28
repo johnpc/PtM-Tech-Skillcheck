@@ -75,7 +75,8 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 - `Story/Dialogs/SC_GAMEPLAY_TavernGuard.lsj` (editor), `Story/DialogsBinary/SC_GAMEPLAY_TavernGuard.lsf` (compiled), DialogBank resource `78a6aab7-93d9-4176-ab03-7472f7e17555`.
 - Speaker 0 is the guard and speaker 1 the player.
 - Four root greetings, checked in order:
-  1. `SC_GAMEPLAY_TavernGuard_LetIn` set: "Door's open. Go on" (end).
+  1. `SC_GAMEPLAY_TavernFrontDoor_Opened` (Global) set: "Door's open. Go on" (end). Checked first, so once the door is open by any
+     route, no party member can re-roll or turn Brannoc hostile.
   2. `SC_GAMEPLAY_TavernGuard_GaveKey` set: "You've got the key. Now leave me be" (end).
   3. `SC_GAMEPLAY_TavernGuard_Met` = false: first greeting, sets `SC_GAMEPLAY_TavernGuard_Met`.
   4. `SC_GAMEPLAY_TavernGuard_Met` = true: "You again".
@@ -86,12 +87,12 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 | Flag | Type | Set by | Read by |
 |---|---|---|---|
 | SC_GAMEPLAY_TavernGuard_Met | Global | dialog, first greeting | dialog, greeting choice |
-| SC_GAMEPLAY_TavernGuard_LetIn | Player | dialog, Persuasion success | Osiris: unlock and open door; dialog: "door's open" greeting |
+| SC_GAMEPLAY_TavernGuard_LetIn | Player | dialog, Persuasion success | Osiris: unlock and open door |
 | SC_GAMEPLAY_TavernGuard_GaveKey | Player | dialog, Intimidation success | Osiris: key to player; dialog: "you've got the key" greeting |
 | SC_GAMEPLAY_TavernGuard_Hostile | Player | dialog, Intimidation failure | Osiris: hostile and combat |
 | SC_GAMEPLAY_TavernGuard_PersuadeFailed | Player | dialog, Persuasion failure | dialog, hides the Persuasion line |
 | SC_GAMEPLAY_HiddenButton_Found | Global | Osiris, Perception success | journal: starts or updates the quest |
-| SC_GAMEPLAY_TavernFrontDoor_Opened | Global | Osiris, front door opened by any route | journal: completes the quest |
+| SC_GAMEPLAY_TavernFrontDoor_Opened | Global | Osiris, front door opened by any route | journal: completes the quest; dialog: "door's open" greeting |
 
 ### Locked door and key
 - Front door `91e2f5fa-0be3-4f95-b23b-61c68a4965cb` gets `Key = SC_GAMEPLAY_TavernFrontDoor` and `LockDifficultyClassID = Act1_VeryHard (18)`. The side and back doors get `Key = SC_GAMEPLAY_NoKey` (no such key exists) and the same DC. All three locks live in the level data: a level reload resets level objects, so an Osiris `Lock()` in INIT would be lost.
@@ -131,6 +132,7 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 - `questcategory_prototypes.lsx` adds a "Path to Menzoberranzan: Skill Check" journal category.
 
 ### Debug goal (test tooling, not gameplay, OFF by default)
+The demo video's Force clip used the commented-out `Demo` region (kills Brannoc 3 s into combat) to skip the fight.
 `SC_GAMEPLAY_TavernEntry_Debug` does nothing until you opt in. Uncomment `DB_SC_GAMEPLAY_DebugSpawn(...)` in its INIT to start
 next to the guard, and `DB_SC_GAMEPLAY_Debug(1)` for DebugText traces of the dialog lifecycle and every quest flag.
 With Script Extender, the TextEvents `sc_door`, `sc_wall`, `sc_reset` and `sc_debug_on`/`sc_debug_off` also work.

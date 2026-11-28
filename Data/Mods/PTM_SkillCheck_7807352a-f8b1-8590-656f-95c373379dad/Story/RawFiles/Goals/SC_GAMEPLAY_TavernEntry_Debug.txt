@@ -55,6 +55,11 @@ THEN
 TeleportToPosition(_H, 37.5, 0.0, -31.0, "", 1, 1, 1, 1, 1);
 //END_REGION
 
+//REGION Demo (off): the demo video used this to skip the fight; uncomment to use.
+// IF EnteredCombat((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _) THEN TimerLaunch("SC_GAMEPLAY_DemoKill", 3000);
+// IF TimerFinished("SC_GAMEPLAY_DemoKill") AND GetHostCharacter(_H)
+// THEN Die((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, DEATHTYPE.Physical, _H, 0, 0, 0.0);
+//END_REGION
 
 //REGION Reset
 IF
