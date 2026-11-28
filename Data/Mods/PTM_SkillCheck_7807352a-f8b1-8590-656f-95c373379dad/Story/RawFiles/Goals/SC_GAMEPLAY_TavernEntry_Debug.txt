@@ -10,9 +10,9 @@ INITSECTION
 //   sc_debug_on / sc_debug_off   DebugText traces for every step of the quest (off by default)
 //
 // The Toolkit has no in-game console, so TextEvents need Script Extender (!sc_door etc).
-// Without it, uncomment DB_SC_GAMEPLAY_DebugSpawn below to teleport the host next to the guard when game mode
+// Without it, add the DB_SC_GAMEPLAY_DebugSpawn fact below to teleport the host next to the guard when game mode
 // starts, and DB_SC_GAMEPLAY_Debug(1) for DebugText traces. Both ship OFF: this goal does nothing until you opt in.
-// DB_SC_GAMEPLAY_DebugSpawn(52.5, 0.0, -46.0);
+DB_SC_GAMEPLAY_DebugSpawn(0.0, 0.0, 0.0); NOT DB_SC_GAMEPLAY_DebugSpawn(0.0, 0.0, 0.0);   // declares the DB, left empty (no "Auto-define" warning); opt in with DB_SC_GAMEPLAY_DebugSpawn(52.5, 0.0, -46.0);
 // DB_SC_GAMEPLAY_Debug(1);
 DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_Met_2100f6d7-2741-4103-9d99-d1abd5fcc251);
 DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_LetIn_1655ce3b-ebf2-4fdb-b6b3-78674aaa914e);

@@ -1,3 +1,36 @@
+# Submission: Lucky Tankard entry (`feature/TavernGuardEntry`, John Corser)
+
+Brannoc guards the locked front door of the Lucky Tankard in `GAMEPLAY_Tavern`. There are five ways past him, and
+every one ends with the door open and the journal quest **Get into the Lucky Tankard** completed.
+
+| Way in | What the player does | What makes it work |
+|---|---|---|
+| Persuasion (DC 12) | Talk him round | Dialog `ActiveRoll` (Charisma) → success sets `SC_GAMEPLAY_TavernGuard_LetIn` → Osiris `PROC_ItemUnlockAndOpen` |
+| Intimidation (DC 10) | Scare him into handing over the key | Success sets `GaveKey` → Osiris moves his key to the player; the door's lock takes that key |
+| Force | Fail the Intimidation, fight him, loot (or pickpocket) the key | Failure sets `Hostile` → `PROC_MakeNPCHostile` after `DialogEnded` (base-game pattern) |
+| Hidden button | Walk the west alley | Trigger → passive Perception DC 10 (once per character) → reveal highlight → the "Loose Brick" unlocks the door |
+| Lockpick (DC 18) | Thieves' tools | Lock DC set in the level data; hard on purpose |
+
+Trying the locked door calls Brannoc over and starts his dialog. A Global `SC_GAMEPLAY_TavernGuard_Met` flag switches
+him to a "you again" greeting after the first talk. The quest shows on the minimap and world map. Its markers sit on
+the guard, the door and the button.
+
+- **Design doc:** [`[00]Gameplay/SC_GAMEPLAY_TavernEntry.md`]([00]Gameplay/SC_GAMEPLAY_TavernEntry.md). It covers
+  how the dialog, flags, Osiris and stats connect, with a flag table (scopes and who sets/reads each), the stat →
+  DC reasoning, testing steps and known limits.
+- **Story goal:** `SC_GAMEPLAY_TavernEntry` (the logic). `SC_GAMEPLAY_TavernEntry_Debug` is test tooling and does
+  nothing unless you opt in.
+- **Dialog:** `SC_GAMEPLAY_TavernGuard`. Stats: `SC_GAMEPLAY_TavernGuard` in `Character.stats`.
+- **Reload-safe:** the door locks live in the level data. The key and button state are re-applied on
+  `LevelGameplayStarted`, so File ▸ Reload level doesn't break a route.
+- **Minimap ready after cloning:** the rendered tavern minimap is committed. This branch adds scoped `.gitignore`
+  exceptions so you don't need to re-render it (or install the VC++ 2013 runtime the renderer needs).
+
+To try it: load `GAMEPLAY_Tavern`, enter game mode, walk to the guard by the front door. See the doc's Testing section
+for each route.
+
+---
+
 <!-- https://gist.github.com/Cube707/810e9441de3aa2e2a2cc79eb4f0adaaf -->
 
 <!-- Kaylinhh

@@ -10,8 +10,8 @@ INITSECTION
 //   2. Pass the Intimidation check                        -> he hands over the door key.
 //      Fail it and he turns hostile; the key is in his inventory (kill or pickpocket him).
 //   3. Walk along the west wall: a passive Perception check reveals a hidden button that unlocks the door.
-// The side (west) and back (north) doors are locked with a key that does not exist, so the guard and the button are
-// the only routes.
+//   4. Lockpick (thieves' tools, DC 18 on all three doors; the side and back doors take a key that does not exist).
+// Trying the locked front door calls the guard over and starts his dialog (UseFinished fail, below).
 //
 // Dialog file
 // SC_GAMEPLAY_TavernGuard_78a6aab7-93d9-4176-ab03-7472f7e17555  (Osiris DIALOGRESOURCE = the DialogBank resource ID; the .lsj dialog UUID is c891f8ec-6644-4552-b0a1-b226b683f78e)

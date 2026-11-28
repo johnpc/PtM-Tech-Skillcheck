@@ -152,7 +152,7 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 
 ### Debug goal (test tooling, not gameplay, OFF by default)
 The demo video's Force clip used the commented-out `Demo` region (kills Brannoc 3 s into combat) to skip the fight.
-`SC_GAMEPLAY_TavernEntry_Debug` does nothing until you opt in. Uncomment `DB_SC_GAMEPLAY_DebugSpawn(...)` in its INIT to start
+`SC_GAMEPLAY_TavernEntry_Debug` does nothing until you opt in. Add the `DB_SC_GAMEPLAY_DebugSpawn(52.5, 0.0, -46.0)` fact in its INIT (it ships declared but empty) to start
 next to the guard (it also strips any tavern key the party kept from an earlier run: a level reload resets the level, not
 the party), and `DB_SC_GAMEPLAY_Debug(1)` for DebugText traces of the dialog lifecycle and every quest flag.
 With Script Extender, the TextEvents `sc_door`, `sc_wall`, `sc_reset` and `sc_debug_on`/`sc_debug_off` also work.
