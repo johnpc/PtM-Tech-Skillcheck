@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="7" revision="1" build="3"/>
+    <region id="QuestCategories">
+        <node id="root">
+            <children>
+                <node id="QuestCategory">
+                    <attribute id="CategoryID" type="FixedString" value="SC_Skillcheck"/>
+                    <attribute id="Description" type="TranslatedString" handle="h45f637a8gd1e7g477dg8612g6139509e7a15" version="1"/>
+                    <attribute id="QuestCategoryGuid" type="guid" value="809b3e2d-2e07-4613-a0d9-1953e6d9d905"/>
+                    <attribute id="SortingPriority" type="int32" value="0"/>
+                </node>
+            </children>
+        </node>
+    </region>
+</save>

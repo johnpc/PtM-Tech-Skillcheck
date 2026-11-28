@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="7" revision="1" build="3"/>
+    <region id="Quests">
+        <node id="root">
+            <children>
+                <node id="Quest">
+                    <attribute id="CategoryID" type="FixedString" value="SC_Skillcheck"/>
+                    <attribute id="ParentQuestID" type="FixedString" value=""/>
+                    <attribute id="QuestGuid" type="guid" value="39f59137-bec8-4b79-982c-59a294c40f17"/>
+                    <attribute id="QuestID" type="FixedString" value="SC_GAMEPLAY_TavernEntry"/>
+                    <attribute id="QuestRewardTarget" type="uint8" value="2"/>
+                    <attribute id="QuestTitle" type="TranslatedString" handle="h0a2c1f84g7c26g4c8dgb16eg99c4caa5abc4" version="1"/>
+                    <attribute id="QuestVisiblity" type="bool" value="true"/>
+                    <attribute id="SortingPriority" type="int32" value="0"/>
+                    <children>
+                        <node id="QuestStep">
+                            <attribute id="Achievement" type="FixedString" value=""/>
+                            <attribute id="Description" type="TranslatedString" handle="hc52718edgde02g4fbeg899cg2eb7e552cae5" version="1"/>
+                            <attribute id="DevComment" type="FixedString" value="Set by flag SC_GAMEPLAY_TavernGuard_Met"/>
+                            <attribute id="DialogFlagGUID" type="guid" value="2100f6d7-2741-4103-9d99-d1abd5fcc251"/>
+                            <attribute id="ExperienceReward" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="ID" type="FixedString" value="MetGuard"/>
+                            <attribute id="LevelOverride" type="int32" value="0"/>
+                            <attribute id="Objective" type="FixedString" value="SC_GAMEPLAY_TavernEntry_GetInside"/>
+                            <attribute id="QuestRewardCount" type="int32" value="0"/>
+                            <attribute id="QuestRewardLevel" type="int32" value="0"/>
+                            <attribute id="QuestStepGuid" type="guid" value="69437d4f-46c9-4165-b129-cf1b06a89893"/>
+                            <attribute id="ReputationGain" type="int32" value="0"/>
+                            <attribute id="StatTriggerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="UnlockDisable" type="int32" value="1"/>
+                        </node>
+                        <node id="QuestStep">
+                            <attribute id="Achievement" type="FixedString" value=""/>
+                            <attribute id="Description" type="TranslatedString" handle="hc87d6673g56dbg4495g9937gcce67f373fcc" version="1"/>
+                            <attribute id="DevComment" type="FixedString" value="Set by flag SC_GAMEPLAY_HiddenButton_Found"/>
+                            <attribute id="DialogFlagGUID" type="guid" value="f4ce10f3-05a3-46db-a8e2-e42200571f6c"/>
+                            <attribute id="ExperienceReward" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="ID" type="FixedString" value="FoundButton"/>
+                            <attribute id="LevelOverride" type="int32" value="0"/>
+                            <attribute id="Objective" type="FixedString" value="SC_GAMEPLAY_TavernEntry_PressButton"/>
+                            <attribute id="QuestRewardCount" type="int32" value="0"/>
+                            <attribute id="QuestRewardLevel" type="int32" value="0"/>
+                            <attribute id="QuestStepGuid" type="guid" value="5f7f2867-ac88-4346-bd7d-977f74f8e827"/>
+                            <attribute id="ReputationGain" type="int32" value="0"/>
+                            <attribute id="StatTriggerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="UnlockDisable" type="int32" value="1"/>
+                        </node>
+                        <node id="QuestStep">
+                            <attribute id="Achievement" type="FixedString" value=""/>
+                            <attribute id="Description" type="TranslatedString" handle="h511a9510gd34cg40e7g8dd8gd4e784463274" version="1"/>
+                            <attribute id="DevComment" type="FixedString" value="Set by flag SC_GAMEPLAY_TavernGuard_GaveKey"/>
+                            <attribute id="DialogFlagGUID" type="guid" value="cf3f8c72-95a1-47a0-9afe-e700d191cb16"/>
+                            <attribute id="ExperienceReward" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="ID" type="FixedString" value="GotKey"/>
+                            <attribute id="LevelOverride" type="int32" value="0"/>
+                            <attribute id="Objective" type="FixedString" value="SC_GAMEPLAY_TavernEntry_UseKey"/>
+                            <attribute id="QuestRewardCount" type="int32" value="0"/>
+                            <attribute id="QuestRewardLevel" type="int32" value="0"/>
+                            <attribute id="QuestStepGuid" type="guid" value="2f73e1c4-8c08-48b4-bf5f-d121c02aa1f2"/>
+                            <attribute id="ReputationGain" type="int32" value="0"/>
+                            <attribute id="StatTriggerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="UnlockDisable" type="int32" value="0"/>
+                        </node>
+                        <node id="QuestStep">
+                            <attribute id="Achievement" type="FixedString" value=""/>
+                            <attribute id="Description" type="TranslatedString" handle="hc9ccf42dg969ag494bg95b1g674a86a82027" version="1"/>
+                            <attribute id="DevComment" type="FixedString" value="Set by flag SC_GAMEPLAY_TavernGuard_Hostile"/>
+                            <attribute id="DialogFlagGUID" type="guid" value="3e5321f2-7586-4c09-96dd-02d4e3a45a10"/>
+                            <attribute id="ExperienceReward" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="ID" type="FixedString" value="GuardHostile"/>
+                            <attribute id="LevelOverride" type="int32" value="0"/>
+                            <attribute id="Objective" type="FixedString" value="SC_GAMEPLAY_TavernEntry_LootKey"/>
+                            <attribute id="QuestRewardCount" type="int32" value="0"/>
+                            <attribute id="QuestRewardLevel" type="int32" value="0"/>
+                            <attribute id="QuestStepGuid" type="guid" value="affbe045-a5ab-4346-bfea-8804eead431c"/>
+                            <attribute id="ReputationGain" type="int32" value="0"/>
+                            <attribute id="StatTriggerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="UnlockDisable" type="int32" value="0"/>
+                        </node>
+                        <node id="QuestStep">
+                            <attribute id="Achievement" type="FixedString" value=""/>
+                            <attribute id="Description" type="TranslatedString" handle="h2ea4cea1g6369g483dgb9b5g3092f900dcfb" version="1"/>
+                            <attribute id="DevComment" type="FixedString" value="Set by flag SC_GAMEPLAY_TavernGuard_LetIn"/>
+                            <attribute id="DialogFlagGUID" type="guid" value="1655ce3b-ebf2-4fdb-b6b3-78674aaa914e"/>
+                            <attribute id="ExperienceReward" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="ID" type="FixedString" value="LetIn"/>
+                            <attribute id="LevelOverride" type="int32" value="0"/>
+                            <attribute id="Objective" type="FixedString" value="SC_GAMEPLAY_TavernEntry_COMPLETION"/>
+                            <attribute id="QuestRewardCount" type="int32" value="0"/>
+                            <attribute id="QuestRewardLevel" type="int32" value="0"/>
+                            <attribute id="QuestStepGuid" type="guid" value="94b2d721-c7db-4383-b512-e43d135662c9"/>
+                            <attribute id="ReputationGain" type="int32" value="0"/>
+                            <attribute id="StatTriggerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="UnlockDisable" type="int32" value="2"/>
+                        </node>
+                        <node id="QuestStep">
+                            <attribute id="Achievement" type="FixedString" value=""/>
+                            <attribute id="Description" type="TranslatedString" handle="h42fb6883g6ba6g4864g8468g3ffa15764670" version="1"/>
+                            <attribute id="DevComment" type="FixedString" value="Set by flag SC_GAMEPLAY_TavernFrontDoor_Opened"/>
+                            <attribute id="DialogFlagGUID" type="guid" value="455ededc-4640-44ed-bef1-7091bb35ac8f"/>
+                            <attribute id="ExperienceReward" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="ID" type="FixedString" value="DoorOpened"/>
+                            <attribute id="LevelOverride" type="int32" value="0"/>
+                            <attribute id="Objective" type="FixedString" value="SC_GAMEPLAY_TavernEntry_COMPLETION"/>
+                            <attribute id="QuestRewardCount" type="int32" value="0"/>
+                            <attribute id="QuestRewardLevel" type="int32" value="0"/>
+                            <attribute id="QuestStepGuid" type="guid" value="11a5cf86-a942-49e0-a477-9d7317826918"/>
+                            <attribute id="ReputationGain" type="int32" value="0"/>
+                            <attribute id="StatTriggerGUID" type="guid" value="00000000-0000-0000-0000-000000000000"/>
+                            <attribute id="UnlockDisable" type="int32" value="2"/>
+                        </node>
+                    </children>
+                </node>
+            </children>
+        </node>
+    </region>
+</save>

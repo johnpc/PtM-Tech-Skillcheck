@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="0" revision="9" build="313"/>
+    <region id="Markers">
+        <node id="root">
+            <children>
+                <node id="Marker">
+                    <attribute id="DisplayText" type="TranslatedString" handle="h2442d534gf292g493bg8200g9371bed4b8e8" version="1"/>
+                    <attribute id="Guid" type="guid" value="de939eb7-9794-48d1-ad9e-b26420649586"/>
+                    <attribute id="MarkerID" type="FixedString" value="SC_GAMEPLAY_TavernEntry_Guard"/>
+                    <attribute id="MarkerIcon" type="FixedString" value="QuestMarker"/>
+                    <attribute id="MarkerLevel" type="FixedString" value="GAMEPLAY_Tavern"/>
+                    <attribute id="MarkerTargetObjectType" type="FixedString" value="Character"/>
+                    <attribute id="MarkerTargetObjectUUID" type="FixedString" value="15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e"/>
+                    <attribute id="Radius" type="int32" value="0"/>
+                </node>
+            </children>
+        </node>
+    </region>
+</save>

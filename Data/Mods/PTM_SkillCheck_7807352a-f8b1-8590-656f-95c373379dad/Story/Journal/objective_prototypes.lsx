@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<save>
+    <version major="4" minor="7" revision="1" build="3"/>
+    <region id="Objectives">
+        <node id="root">
+            <children>
+                <node id="Objective">
+                    <attribute id="Description" type="TranslatedString" handle="ha3b764f5gfd30g4138ga6c3g197ad1ab1f17" version="1"/>
+                    <attribute id="ObjectiveID" type="FixedString" value="SC_GAMEPLAY_TavernEntry_GetInside"/>
+                    <attribute id="Priority" type="int32" value="1000"/>
+                    <attribute id="QuestID" type="FixedString" value="SC_GAMEPLAY_TavernEntry"/>
+                    <attribute id="QuestObjectiveGuid" type="guid" value="45f37967-14d1-4ac9-9d4f-d91f18cef96f"/>
+                    <children>
+                        <node id="Markers">
+                            <attribute id="Markers" type="FixedString" value="SC_GAMEPLAY_TavernEntry_Guard"/>
+                        </node>
+                    </children>
+                </node>
+                <node id="Objective">
+                    <attribute id="Description" type="TranslatedString" handle="h1b5bec5eg35ebg4b8ag99d3g7e2cf2c99e75" version="1"/>
+                    <attribute id="ObjectiveID" type="FixedString" value="SC_GAMEPLAY_TavernEntry_PressButton"/>
+                    <attribute id="Priority" type="int32" value="1100"/>
+                    <attribute id="QuestID" type="FixedString" value="SC_GAMEPLAY_TavernEntry"/>
+                    <attribute id="QuestObjectiveGuid" type="guid" value="81664910-c3d4-49f7-b734-5f69c01241bd"/>
+                    <children>
+                        <node id="Markers">
+                            <attribute id="Markers" type="FixedString" value="SC_GAMEPLAY_TavernEntry_Button"/>
+                        </node>
+                    </children>
+                </node>
+                <node id="Objective">
+                    <attribute id="Description" type="TranslatedString" handle="h2fc2d04eg685cg4bf5gb1deg0524bf5a0b67" version="1"/>
+                    <attribute id="ObjectiveID" type="FixedString" value="SC_GAMEPLAY_TavernEntry_UseKey"/>
+                    <attribute id="Priority" type="int32" value="1200"/>
+                    <attribute id="QuestID" type="FixedString" value="SC_GAMEPLAY_TavernEntry"/>
+                    <attribute id="QuestObjectiveGuid" type="guid" value="53937058-49a4-4333-bf1f-e31877362ef0"/>
+                    <children>
+                        <node id="Markers">
+                            <attribute id="Markers" type="FixedString" value="SC_GAMEPLAY_TavernEntry_Door"/>
+                        </node>
+                    </children>
+                </node>
+                <node id="Objective">
+                    <attribute id="Description" type="TranslatedString" handle="hc1020e66gf644g4b50gaed8g480780d0deff" version="1"/>
+                    <attribute id="ObjectiveID" type="FixedString" value="SC_GAMEPLAY_TavernEntry_LootKey"/>
+                    <attribute id="Priority" type="int32" value="1200"/>
+                    <attribute id="QuestID" type="FixedString" value="SC_GAMEPLAY_TavernEntry"/>
+                    <attribute id="QuestObjectiveGuid" type="guid" value="17387e51-08c7-4cb3-9cf9-4730761b44e1"/>
+                    <children>
+                        <node id="Markers">
+                            <attribute id="Markers" type="FixedString" value="SC_GAMEPLAY_TavernEntry_Guard"/>
+                        </node>
+                    </children>
+                </node>
+                <node id="Objective">
+                    <attribute id="Description" type="TranslatedString" handle="h42fb6883g6ba6g4864g8468g3ffa15764670" version="1"/>
+                    <attribute id="ObjectiveID" type="FixedString" value="SC_GAMEPLAY_TavernEntry_COMPLETION"/>
+                    <attribute id="Priority" type="int32" value="1000000"/>
+                    <attribute id="QuestID" type="FixedString" value="SC_GAMEPLAY_TavernEntry"/>
+                    <attribute id="QuestObjectiveGuid" type="guid" value="e54ccafc-ec1a-4e29-bc51-c1bf89b5d551"/>
+                </node>
+            </children>
+        </node>
+    </region>
+</save>

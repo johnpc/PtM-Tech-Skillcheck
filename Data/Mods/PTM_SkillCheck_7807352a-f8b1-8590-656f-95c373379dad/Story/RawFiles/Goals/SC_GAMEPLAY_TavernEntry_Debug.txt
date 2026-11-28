@@ -1,0 +1,182 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+// SC_GAMEPLAY_TavernEntry_Debug -- test helpers for SC_GAMEPLAY_TavernEntry. Not part of the gameplay.
+// Author: John Corser (johnpc). Pattern from the Systems task: TextEvents fired from the Toolkit console.
+//
+//   sc_door   teleport the host character in front of the guard
+//   sc_wall   teleport the host character to the west wall, just outside the Perception trigger
+//   sc_reset  clear the guard flags, relock + close the door, give the key back, hide the button again
+//   sc_debug_on / sc_debug_off   DebugText traces for every step of the quest (ON by default here)
+//
+// The Toolkit has no in-game console, so TextEvents need Script Extender (!sc_door etc).
+// Without it, DB_SC_GAMEPLAY_DebugSpawn teleports the host next to the guard when the level starts
+// (delete the fact below to start on the level's START strip instead). Leaving game mode resets everything.
+DB_SC_GAMEPLAY_DebugSpawn(52.5, 0.0, -46.0);
+DB_SC_GAMEPLAY_Debug(1);
+TimerLaunch("SC_GAMEPLAY_DebugSpawn", 1500);
+DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_Met_2100f6d7-2741-4103-9d99-d1abd5fcc251);
+DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_LetIn_1655ce3b-ebf2-4fdb-b6b3-78674aaa914e);
+DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_GaveKey_cf3f8c72-95a1-47a0-9afe-e700d191cb16);
+DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a45a10);
+DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_PersuadeFailed_991756f9-46d2-43a1-8adb-6abb56bf31c2);
+DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c);
+KBSECTION
+//REGION Teleports
+// The Toolkit loads the level (and fires LevelGameplayStarted) in editor mode, before game mode gives us a
+// host. Timers only tick while the game runs, so this fires 1.5 s after pressing the game-mode button.
+IF
+LevelGameplayStarted(_, _)
+AND
+DB_SC_GAMEPLAY_DebugSpawn(_, _, _)
+THEN
+TimerLaunch("SC_GAMEPLAY_DebugSpawn", 1500);
+
+IF
+TimerFinished("SC_GAMEPLAY_DebugSpawn")
+AND
+DB_SC_GAMEPLAY_DebugSpawn(_X, _Y, _Z)
+AND
+GetHostCharacter(_H)
+THEN
+TeleportToPosition(_H, _X, _Y, _Z, "", 1, 1, 1, 1, 1);
+
+IF
+TextEvent("sc_door")
+AND
+GetHostCharacter(_H)
+THEN
+TeleportToPosition(_H, 52.5, 0.0, -46.0, "", 1, 1, 1, 1, 1);
+
+IF
+TextEvent("sc_wall")
+AND
+GetHostCharacter(_H)
+THEN
+TeleportToPosition(_H, 37.5, 0.0, -31.0, "", 1, 1, 1, 1, 1);
+//END_REGION
+
+//REGION Reset
+IF
+TextEvent("sc_reset")
+AND
+GetHostCharacter(_H)
+THEN
+ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_LetIn_1655ce3b-ebf2-4fdb-b6b3-78674aaa914e, _H, 0, 0);
+ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_GaveKey_cf3f8c72-95a1-47a0-9afe-e700d191cb16, _H, 0, 0);
+ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a45a10, _H, 0, 0);
+ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_PersuadeFailed_991756f9-46d2-43a1-8adb-6abb56bf31c2, _H, 0, 0);
+ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_Met_2100f6d7-2741-4103-9d99-d1abd5fcc251, NULL_00000000-0000-0000-0000-000000000000, 0, 0);
+ClearFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c, NULL_00000000-0000-0000-0000-000000000000, 0, 0);
+NOT DB_SC_GAMEPLAY_HiddenButtonFound(1);
+NOT DB_SC_GAMEPLAY_HiddenButtonRolled(_H);
+NOT DB_SC_GAMEPLAY_KeyTaken(1);
+SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
+SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
+Close((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb);
+Lock((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb, "SC_GAMEPLAY_TavernFrontDoor");
+
+IF
+TextEvent("sc_reset")
+AND
+GetHostCharacter(_H)
+AND
+DB_SC_GAMEPLAY_TavernKey(_Key)
+THEN
+ToInventory(_Key, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1, 0, 0);
+//END_REGION
+
+//REGION Traces
+// Dialog lifecycle traces (always on in this debug goal): show over the host's head which step a guard dialog reached.
+IF
+DialogStartRequested(_Npc, _Player)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+THEN
+DebugText(_Player, "[SC] DialogStartRequested");
+
+IF
+DialogStarted(_Dialog, _Inst)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+AND
+GetHostCharacter(_H)
+THEN
+DebugText(_H, "[SC] DialogStarted");
+
+IF
+DialogRequestFailed(_Dialog, _Inst)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+AND
+GetHostCharacter(_H)
+THEN
+DebugText(_H, "[SC] DialogRequestFailed");
+
+IF
+DialogActorJoinFailed(_Dialog, _Inst, _Actor)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+THEN
+DebugText(_Actor, "[SC] DialogActorJoinFailed");
+
+IF
+DialogEnded(_Dialog, _Inst)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+AND
+GetHostCharacter(_H)
+THEN
+DebugText(_H, "[SC] DialogEnded");
+
+IF
+TextEvent("sc_debug_on")
+THEN
+DB_SC_GAMEPLAY_Debug(1);
+DebugText((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, "[SC] debug traces ON");
+
+IF
+TextEvent("sc_debug_off")
+THEN
+NOT DB_SC_GAMEPLAY_Debug(1);
+
+IF
+FlagSet(_Flag, _Obj, _)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+AND
+DB_SC_GAMEPLAY_DebugFlag(_Flag)
+AND
+GetFlagName(_Flag, _Name)
+AND
+GetHostCharacter(_H)
+THEN
+DebugText(_H, _Name);   // global flags are set on NULL, so always print over the host
+
+IF
+EnteredTrigger(_Char, (TRIGGER)S_SC_GAMEPLAY_HiddenButton_PerceptionTrigger_cf48cacc-82e6-42ce-8fb2-02a70b50f203)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+THEN
+DebugText(_Char, "[SC] entered Perception trigger");
+
+IF
+RollResult("SC_GAMEPLAY_HiddenButton_Perception", _Char, _, _Success, _, _)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+AND
+ConcatenateInteger("[SC] Perception roll success=", _Success, _Msg)
+THEN
+DebugText(_Char, _Msg);
+
+IF
+UseFinished(_Char, (ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, _)
+AND
+DB_SC_GAMEPLAY_Debug(1)
+THEN
+DebugText(_Char, "[SC] hidden button used -> door unlocked");
+//END_REGION
+EXITSECTION
+
+ENDEXITSECTION
+ParentTargetEdge "__Start"

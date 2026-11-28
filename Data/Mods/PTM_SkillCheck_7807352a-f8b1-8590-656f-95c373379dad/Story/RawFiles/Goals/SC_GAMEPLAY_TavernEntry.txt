@@ -1,0 +1,171 @@
+Version 1
+SubGoalCombiner SGC_AND
+INITSECTION
+// SC_GAMEPLAY_TavernEntry -- PtM technical skillcheck, Gameplay task
+// Author: John Corser (johnpc). Branch feature/TavernGuardEntry. No OP ticket (skillcheck).
+// Level: GAMEPLAY_Tavern
+//
+// Ways into the Lucky Tankard (front door S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb):
+//   1. Talk to the guard and pass the Persuasion check  -> he unlocks and opens the door.
+//   2. Pass the Intimidation check                        -> he hands over the door key.
+//      Fail it and he turns hostile; the key is in his inventory (kill or pickpocket him).
+//   3. Walk along the west wall: a passive Perception check reveals a hidden button that unlocks the door.
+// The side (west) and back (north) doors are locked with a key that does not exist, so the guard and the button are
+// the only routes.
+//
+// Dialog file
+// SC_GAMEPLAY_TavernGuard_78a6aab7-93d9-4176-ab03-7472f7e17555  (Osiris DIALOGRESOURCE = the DialogBank resource ID; the .lsj dialog UUID is c891f8ec-6644-4552-b0a1-b226b683f78e)
+//
+// Relevant dialog flags
+// (FLAG)SC_GAMEPLAY_TavernGuard_Met_2100f6d7-2741-4103-9d99-d1abd5fcc251 Global. Set on first talk; switches the guard to his "You again" greeting.
+// (FLAG)SC_GAMEPLAY_TavernGuard_LetIn_1655ce3b-ebf2-4fdb-b6b3-78674aaa914e Player. Persuasion passed; opens the door.
+// (FLAG)SC_GAMEPLAY_TavernGuard_GaveKey_cf3f8c72-95a1-47a0-9afe-e700d191cb16 Player. Intimidation passed; key moves to the player.
+// (FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a45a10 Player. Intimidation failed; guard turns hostile.
+// (FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c Global. Hidden button revealed (set here, not in dialog).
+// (FLAG)SC_GAMEPLAY_TavernGuard_PersuadeFailed_991756f9-46d2-43a1-8adb-6abb56bf31c2 Player. Persuasion failed; the dialog hides the Persuasion line so it can't be re-rolled.
+// (FLAG)SC_GAMEPLAY_TavernFrontDoor_Opened_455ededc-4640-44ed-bef1-7091bb35ac8f Global. Front door opened by any route (set here); completes the journal quest.
+//
+// Journal: quest SC_GAMEPLAY_TavernEntry (Story/Journal/quest_prototypes.lsx). DB_QuestDef_State below maps each flag above to a
+// quest step; Shared _Global_JournalHelper.txt does the QuestUpdate when the flag is set.
+//
+// Base-game references
+// PROC_ItemUnlockAndOpen        Shared/Story/RawFiles/Goals/__PROC.txt line 1156
+// RequestPassiveRoll/RollResult same pattern as the hidden wall in the integration branch Tavern.txt
+
+//REGION Setup: listen to the Perception trigger. Both doors are locked in the level data (Key + lockpick DC); the key
+// and the hidden button are set up on LevelGameplayStarted in the KB, because a level (re)load resets level objects.
+PROC_TriggerRegisterForPlayers((TRIGGER)S_SC_GAMEPLAY_HiddenButton_PerceptionTrigger_cf48cacc-82e6-42ce-8fb2-02a70b50f203);
+DB_SC_GAMEPLAY_TavernDoor((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb);
+//END_REGION
+
+//REGION Journal: flag -> quest step (handled by Shared _Global_JournalHelper.txt, PROC_QuestDef_QuestUpdate)
+DB_QuestDef_State((FLAG)SC_GAMEPLAY_TavernGuard_Met_2100f6d7-2741-4103-9d99-d1abd5fcc251, "SC_GAMEPLAY_TavernEntry", "MetGuard");
+DB_QuestDef_State((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c, "SC_GAMEPLAY_TavernEntry", "FoundButton");
+DB_QuestDef_State((FLAG)SC_GAMEPLAY_TavernGuard_GaveKey_cf3f8c72-95a1-47a0-9afe-e700d191cb16, "SC_GAMEPLAY_TavernEntry", "GotKey");
+DB_QuestDef_State((FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a45a10, "SC_GAMEPLAY_TavernEntry", "GuardHostile");
+DB_QuestDef_State((FLAG)SC_GAMEPLAY_TavernGuard_LetIn_1655ce3b-ebf2-4fdb-b6b3-78674aaa914e, "SC_GAMEPLAY_TavernEntry", "LetIn");
+DB_QuestDef_State((FLAG)SC_GAMEPLAY_TavernFrontDoor_Opened_455ededc-4640-44ed-bef1-7091bb35ac8f, "SC_GAMEPLAY_TavernEntry", "DoorOpened");
+//END_REGION
+KBSECTION
+//REGION Guard dialog outcomes
+IF
+FlagSet((FLAG)SC_GAMEPLAY_TavernGuard_LetIn_1655ce3b-ebf2-4fdb-b6b3-78674aaa914e, _Player, _)
+AND
+DB_SC_GAMEPLAY_TavernDoor(_Door)
+THEN
+PROC_ItemUnlockAndOpen(_Door);
+//END_REGION
+
+//REGION The guard's key
+// Given on LevelGameplayStarted, not in INIT: an item created during INIT doesn't survive the level (re)load, and the
+// stored handle then points at nothing ("is neither a character nor an item"). Remove-then-add keeps exactly one key
+// on the guard until a player holds it.
+IF
+LevelGameplayStarted("GAMEPLAY_Tavern", _)
+AND
+NOT DB_SC_GAMEPLAY_KeyTaken(1)
+THEN
+TemplateRemoveFrom((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1);
+TemplateAddTo((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1, 0);
+
+// Remember the key instance. GetItemByTemplateInInventory can't find it later: keys go into the holder's Keychain
+// sub-container, and that query only searches the top-level inventory (returns undef).
+IF
+TemplateAddedTo((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, _Key, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _)
+AND
+DB_SC_GAMEPLAY_TavernKey(_Old)
+THEN
+NOT DB_SC_GAMEPLAY_TavernKey(_Old);
+
+IF
+TemplateAddedTo((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, _Key, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _)
+THEN
+DB_SC_GAMEPLAY_TavernKey(_Key);
+
+// Handed over (Intimidation success) or looted from the body: either way a player now holds it.
+IF
+AddedTo((ITEM)_Key, (CHARACTER)_Player, _)
+AND
+DB_SC_GAMEPLAY_TavernKey(_Key)
+AND
+DB_Players(_Player)
+THEN
+DB_SC_GAMEPLAY_KeyTaken(1);
+//END_REGION
+
+//REGION Guard dialog outcomes, continued
+IF
+FlagSet((FLAG)SC_GAMEPLAY_TavernGuard_GaveKey_cf3f8c72-95a1-47a0-9afe-e700d191cb16, _Player, _)
+AND
+DB_SC_GAMEPLAY_TavernKey(_Key)
+THEN
+ToInventory(_Key, _Player, 1, 1, 1);
+
+// Relation changes made while the dialog is still running are ignored (no RelationChanged, then EnterCombatFailed),
+// so the guard goes hostile when the dialog ends. PROC_MakeNPCHostile (Shared _Attitude.txt) is what the base game's
+// TemporaryHostilityAfterDialog flag uses: it sets a temporary hostile relation and the engine then starts combat.
+IF
+FlagSet((FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a45a10, _Player, _)
+THEN
+DB_SC_GAMEPLAY_GuardAttacks((CHARACTER)_Player);
+
+IF
+DialogEnded((DIALOGRESOURCE)SC_GAMEPLAY_TavernGuard_78a6aab7-93d9-4176-ab03-7472f7e17555, _)
+AND
+DB_SC_GAMEPLAY_GuardAttacks(_Player)
+THEN
+NOT DB_SC_GAMEPLAY_GuardAttacks(_Player);
+PROC_MakeNPCHostile((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _Player);
+//END_REGION
+
+//REGION Hidden button: passive Perception (DC 10) when a party member walks along the west wall
+IF
+LevelGameplayStarted("GAMEPLAY_Tavern", _)
+AND
+NOT DB_SC_GAMEPLAY_HiddenButtonFound(1)
+THEN
+SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
+SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
+
+IF
+EnteredTrigger(_Char, (TRIGGER)S_SC_GAMEPLAY_HiddenButton_PerceptionTrigger_cf48cacc-82e6-42ce-8fb2-02a70b50f203)
+AND
+DB_Players(_Char)
+AND
+NOT DB_SC_GAMEPLAY_HiddenButtonFound(1)
+AND
+NOT DB_SC_GAMEPLAY_HiddenButtonRolled(_Char)
+THEN
+DB_SC_GAMEPLAY_HiddenButtonRolled(_Char);
+RequestPassiveRoll(_Char, (ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, "SkillCheck", "Perception", (DIFFICULTYCLASS)Act1_Medium_fa621d38-6f83-4e42-a55c-6aa651a75d46, 0, "SC_GAMEPLAY_HiddenButton_Perception");
+
+IF
+RollResult("SC_GAMEPLAY_HiddenButton_Perception", _Char, _, 1, _, _)
+AND
+NOT DB_SC_GAMEPLAY_HiddenButtonFound(1)
+THEN
+DB_SC_GAMEPLAY_HiddenButtonFound(1);
+SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
+SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
+SetFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c, NULL_00000000-0000-0000-0000-000000000000, 0, 1);   // global flag: object must be NULL
+
+IF
+UseFinished(_Char, (ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1)
+AND
+DB_SC_GAMEPLAY_TavernDoor(_Door)
+THEN
+Unlock(_Door, _Char);
+//END_REGION
+
+//REGION Journal: completing the quest when the front door opens, whichever route got the party there
+IF
+Opened(_Door)
+AND
+DB_SC_GAMEPLAY_TavernDoor(_Door)
+THEN
+SetFlag((FLAG)SC_GAMEPLAY_TavernFrontDoor_Opened_455ededc-4640-44ed-bef1-7091bb35ac8f, NULL_00000000-0000-0000-0000-000000000000, 0, 1);   // global flag: object must be NULL
+//END_REGION
+EXITSECTION
+
+ENDEXITSECTION
+ParentTargetEdge "__Start"
