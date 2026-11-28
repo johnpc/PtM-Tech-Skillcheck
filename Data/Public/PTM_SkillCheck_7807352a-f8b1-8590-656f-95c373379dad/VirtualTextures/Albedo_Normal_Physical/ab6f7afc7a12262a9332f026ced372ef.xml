@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<StackedTexture>
+  <Layers>
+    <Layer type="Albedo" source="($DATA)\Public\PTM_SkillCheck_7807352a-f8b1-8590-656f-95c373379dad\Assets\Minimaps\GAMEPLAY_Tavern\VirtualTextures\5911d209-22f9-4bc4-8eb9-8ff1b438f975_final_%x_%y" />
+    <Layer type="Normal" source="($DATA)\Public\PTM_SkillCheck_7807352a-f8b1-8590-656f-95c373379dad\Assets\Minimaps\GAMEPLAY_Tavern\VirtualTextures\NM" />
+    <Layer type="Physical" source="($DATA)\Public\PTM_SkillCheck_7807352a-f8b1-8590-656f-95c373379dad\Assets\Minimaps\GAMEPLAY_Tavern\VirtualTextures\PM" />
+  </Layers>
+</StackedTexture>

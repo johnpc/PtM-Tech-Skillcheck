@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Root Version="1.0.0.0">
+  <Minimaps>
+    <Minimap GUID="5911d209-22f9-4bc4-8eb9-8ff1b438f975" name="SC_GAMEPLAY_Tavern_MinimapArea" triggerId="96b04923-2498-405b-83cb-01e51b701cfb" minBoundsAdjust="0; 0; 0" maxBoundsAdjust="0; 0; 0" minPxPerUnit="20" />
+  </Minimaps>
+</Root>

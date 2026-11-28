@@ -139,11 +139,13 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 ### Minimap
 - Box trigger `SC_GAMEPLAY_Tavern_MinimapArea` (`96b04923-2498-405b-83cb-01e51b701cfb`, Shared `BoxTrigger` template) covers the tavern and the street around it.
   The MoonGlasses Minimap Renderer only accepts Area, Region, Room or Floor triggers; this is the level's map area.
-- The rendered map is **not in git**: the repo `.gitignore` excludes `**/Minimaps/*`, `**/[PAK]_Minimaps/*`,
-  `**/WorldMap/*` and `MinimapAtlas.mmxml`, the same way it excludes the AI grid. To render it after cloning:
-  editor mode → toolbar compass (Minimap Renderer) → select `SC_GAMEPLAY_Tavern_MinimapArea` in the World Outliner → **Add selected
-  trigger** → select it in the list → MinPxPerUnit 20 → **Save and Render Selected**. It takes a few seconds, then a
-  background virtual-texture build. Restart the Toolkit and the minimap shows the tavern with the quest markers.
+- The rendered map **is in git**, so the minimap and world map work straight after cloning. Upstream's `.gitignore`
+  excludes `**/Minimaps/*`, `**/[PAK]_Minimaps/*`, `**/WorldMap/*` and `MinimapAtlas.mmxml`; this branch adds
+  `!` exceptions for this mod's `GAMEPLAY_Tavern` files only (about 9 MB with the virtual textures in
+  `Data/Generated/Public/<mod>/VirtualTextures`). Story build outputs (`story.div` and friends) stay ignored.
+- To re-render after moving the tavern: editor mode → toolbar compass (Minimap Renderer) → select `SC_GAMEPLAY_Tavern_MinimapArea`
+  in the World Outliner → **Add selected trigger** → select it in the list → MinPxPerUnit 20 → **Save and Render
+  Selected**. It takes a few seconds, then a background virtual-texture build. Restart the Toolkit to see it.
 - The virtual-texture build needs the Visual C++ 2013 x64 runtime (`vcomp120.dll`, used by the Toolkit's
   `FreeImage.dll`). Without it, `MoonGlasses/Logs/harmony.log` says "Couldn't load GrimWrapperCPP.dll"
   and the minimap stays black.

@@ -52,6 +52,12 @@ chasms.lsf
 **/\[PAK\]_Minimaps/*
 **/WorldMap/*
 MinimapAtlas.mmxml
+# PTM_SkillCheck ships its rendered GAMEPLAY_Tavern minimap so reviewers see it without re-rendering
+# (rendering needs the MoonGlasses Minimap Renderer plus the VC++ 2013 x64 runtime). Scoped to this mod only.
+!Data/Editor/Mods/PTM_SkillCheck_7807352a-f8b1-8590-656f-95c373379dad/Levels/GAMEPLAY_Tavern/Minimaps/MinimapAtlas.mmxml
+!Data/Mods/PTM_SkillCheck_7807352a-f8b1-8590-656f-95c373379dad/Levels/GAMEPLAY_Tavern/WorldMap/*
+!Data/Public/PTM_SkillCheck_7807352a-f8b1-8590-656f-95c373379dad/Assets/Minimaps/GAMEPLAY_Tavern/
+!Data/Public/PTM_SkillCheck_7807352a-f8b1-8590-656f-95c373379dad/Content/Generated/\[PAK\]_Minimaps/*
 # ignore logs
 *.log
 *.ailog
