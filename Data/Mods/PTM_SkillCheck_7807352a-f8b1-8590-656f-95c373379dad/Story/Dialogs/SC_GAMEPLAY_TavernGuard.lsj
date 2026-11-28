@@ -1737,10 +1737,6 @@
 									"type": "string",
 									"value": "SkillCheck"
 								},
-								"ShowOnce": {
-									"type": "bool",
-									"value": true
-								},
 								"Skill": {
 									"type": "string",
 									"value": "Persuasion"
@@ -3581,10 +3577,6 @@
 								"RollType": {
 									"type": "string",
 									"value": "SkillCheck"
-								},
-								"ShowOnce": {
-									"type": "bool",
-									"value": true
 								},
 								"Skill": {
 									"type": "string",

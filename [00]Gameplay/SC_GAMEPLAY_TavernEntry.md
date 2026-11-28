@@ -31,8 +31,23 @@ round the guard.
   up to four chances. If everyone fails, the button stays hidden, but the dialog and the key routes still work, so
   nothing softlocks.
 - **Every route leaves the world consistent.** Whichever way the door opens, `SC_GAMEPLAY_TavernFrontDoor_Opened` completes the journal
-  quest. Key, button and locks are re-applied on `LevelGameplayStarted`, so a level reload never duplicates the key
-  or re-hides a button that has already been found.
+  quest. The locks live in the level data. The key and the button's hidden state are re-applied on
+  `LevelGameplayStarted`: a level load resets the guard's inventory to the level data (the key made last time is
+  gone, so there is never a second copy), and `DB_SC_GAMEPLAY_KeyTaken` / `DB_SC_GAMEPLAY_HiddenButtonFound` stop a
+  taken key or a found button from coming back.
+
+### Naming
+Assets, flags, DBs and goals use the `SC_` prefix of this skillcheck repo (the integration sample on
+`feature/mysterious-tavern-quest` names its goals `SC` and `SC_InspirationEvent`), followed by the level and a
+description: `SC_GAMEPLAY_TavernGuard_Met`, `SC_GAMEPLAY_HiddenButton_TavernSide`. In the real project the same
+names would take `PTM_` (CONTRIBUTING.md). The goals are parented to `__Start` because `main` has no `_PTM` or `SC`
+category goal yet; moving them under one is a one-line `ParentTargetEdge` change.
+
+### Known limits
+- Pickpocketing the key and then passing Intimidation sets `GaveKey`, but there is no key left to hand over (the
+  player already holds it). The door still opens with the key in hand.
+- If a fight ends without killing Brannoc, he stays hostile and won't talk again. The key, the button and
+  lockpicking still get you in.
 
 ## Pieces and how they connect
 
@@ -53,6 +68,7 @@ round the guard.
   `CharacterVisualResourceID` with the Flaming Fist uniform (visual of `CINE_Human_Male_FlamingFist`).
 - Stats entry `SC_GAMEPLAY_TavernGuard` (`Public/.../Stats/Generated/Data/Character.txt`, editor copy in `Editor/.../Stats/Stats/Character.stats`),
   `using "CHA_Bandit_Human_Melee"`: Level 3, Strength 16, Dexterity 12, Constitution 14, Intelligence 10, Wisdom 13, Charisma 8, Vitality 30, Armor 16.
+  In game the Examine sheet shows **AC 17**: worn equipment (scale mail + shield) sets the real AC, and `Armor 16` is only the stat block's fallback.
 - The guard carries the door key. Osiris gives it to him with `TemplateAddTo` on `LevelGameplayStarted` (an item made in INIT does not survive the level load), so it drops on death and can be pickpocketed.
 
 ### Dialog
@@ -98,7 +114,9 @@ round the guard.
 
 ### Journal and map markers
 - `Story/Journal/quest_prototypes.lsx`: quest `SC_GAMEPLAY_TavernEntry` ("Get into the Lucky Tankard"). Each quest step has a
-  `DialogFlagGUID`, so setting a flag updates the journal with no Osiris code.
+  `DialogFlagGUID`, and the goal's `DB_QuestDef_State(flag, quest, step)` facts hand each flag to the Shared
+  `_Global_JournalHelper`, which calls `QuestUpdate` once per step (verified in the osirislog). The
+  `DialogFlagGUID` alone didn't update the journal in testing.
 
 | Step | Flag | Effect |
 |---|---|---|

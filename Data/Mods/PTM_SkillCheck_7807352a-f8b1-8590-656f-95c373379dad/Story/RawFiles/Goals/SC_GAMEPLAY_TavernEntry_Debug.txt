@@ -55,6 +55,7 @@ THEN
 TeleportToPosition(_H, 37.5, 0.0, -31.0, "", 1, 1, 1, 1, 1);
 //END_REGION
 
+
 //REGION Reset
 IF
 TextEvent("sc_reset")
@@ -67,13 +68,27 @@ ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a4
 ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_PersuadeFailed_991756f9-46d2-43a1-8adb-6abb56bf31c2, _H, 0, 0);
 ClearFlag((FLAG)SC_GAMEPLAY_TavernGuard_Met_2100f6d7-2741-4103-9d99-d1abd5fcc251, NULL_00000000-0000-0000-0000-000000000000, 0, 0);
 ClearFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c, NULL_00000000-0000-0000-0000-000000000000, 0, 0);
+ClearFlag((FLAG)SC_GAMEPLAY_TavernFrontDoor_Opened_455ededc-4640-44ed-bef1-7091bb35ac8f, NULL_00000000-0000-0000-0000-000000000000, 0, 0);
 NOT DB_SC_GAMEPLAY_HiddenButtonFound(1);
-NOT DB_SC_GAMEPLAY_HiddenButtonRolled(_H);
 NOT DB_SC_GAMEPLAY_KeyTaken(1);
 SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
 SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
 Close((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb);
 Lock((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb, "SC_GAMEPLAY_TavernFrontDoor");
+
+IF
+TextEvent("sc_reset")
+AND
+DB_SC_GAMEPLAY_HiddenButtonRolled(_Char)
+THEN
+NOT DB_SC_GAMEPLAY_HiddenButtonRolled(_Char);
+
+IF
+TextEvent("sc_reset")
+AND
+DB_SC_GAMEPLAY_GuardAttacks(_Char)
+THEN
+NOT DB_SC_GAMEPLAY_GuardAttacks(_Char);
 
 IF
 TextEvent("sc_reset")
@@ -86,7 +101,7 @@ ToInventory(_Key, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed
 //END_REGION
 
 //REGION Traces
-// Dialog lifecycle traces (always on in this debug goal): show over the host's head which step a guard dialog reached.
+// Dialog lifecycle traces (only with DB_SC_GAMEPLAY_Debug(1)): show over the host's head which step a guard dialog reached.
 IF
 DialogStartRequested(_Npc, _Player)
 AND
