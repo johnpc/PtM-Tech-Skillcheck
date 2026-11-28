@@ -16,7 +16,9 @@ PtM technical skillcheck, Gameplay task. Branch `feature/TavernGuardEntry`. Auth
 | Discreet | Walk the alley along the west wall | An event trigger asks for a passive Perception roll (DC 10). On success Osiris reveals a hidden button (with the base-game Perception highlight). Pressing it unlocks the front door. |
 
 Trying the locked front door calls Brannoc over: a failed `UseFinished` on the door starts his dialog with that player
-(unless he is dead, fighting, or already hostile to them), so nobody misses that the door is guarded.
+(unless he is dead, fighting, or already hostile to them), so nobody misses that the door is guarded. The idea comes
+from Gogo-Fogo's fork of this skillcheck; the Perception reveal effect was seen in the janLalawa, okosi3, KuroKat and
+KorobeiJT forks.
 
 The side door (west wall) and the back door (north wall) are locked with a key that does not exist. Like the front
 door they can still be lockpicked at DC 18 (thieves' tools are BG3's universal fallback), but there is no free way

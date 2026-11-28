@@ -57,7 +57,7 @@ PROC_ItemUnlockAndOpen(_Door);
 
 // Trying the locked front door (UseFinished ... 0 = the use failed) calls the guard over, so a player who walks past
 // him still learns the door is guarded. Skipped once he's dead, fighting, or already hostile to that player.
-// QRY_StartDialog_Fixed(dialog, speaker, player): Shared GLO_Checkpoints.txt line 273.
+// QRY_StartDialog_Fixed(dialog, speaker, player): Shared GLO_Checkpoints.txt line 273. Idea credit: Gogo-Fogo's fork.
 IF
 UseFinished(_Player, _Door, 0)
 AND
@@ -169,7 +169,7 @@ THEN
 DB_SC_GAMEPLAY_HiddenButtonFound(1);
 SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
 SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
-PROC_PlayPerceptionRevealEffect((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, "SC_GAMEPLAY_HiddenButton_Revealed");   // base-game highlight, e.g. Act1_DEN_Apprentice.txt line 1252
+PROC_PlayPerceptionRevealEffect((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, "SC_GAMEPLAY_HiddenButton_Revealed");   // base-game highlight, e.g. Act1_DEN_Apprentice.txt line 1252 (idea seen in the janLalawa, okosi3, KuroKat and KorobeiJT forks)
 SetFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c, NULL_00000000-0000-0000-0000-000000000000, 0, 1);   // global flag: object must be NULL
 
 IF
