@@ -54,6 +54,28 @@ AND
 DB_SC_GAMEPLAY_TavernDoor(_Door)
 THEN
 PROC_ItemUnlockAndOpen(_Door);
+
+// Trying the locked front door (UseFinished ... 0 = the use failed) calls the guard over, so a player who walks past
+// him still learns the door is guarded. Skipped once he's dead, fighting, or already hostile to that player.
+// QRY_StartDialog_Fixed(dialog, speaker, player): Shared GLO_Checkpoints.txt line 273.
+IF
+UseFinished(_Player, _Door, 0)
+AND
+DB_SC_GAMEPLAY_TavernDoor(_Door)
+AND
+DB_Players(_Player)
+AND
+IsLocked(_Door, 1)
+AND
+IsDead((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 0)
+AND
+IsInCombat((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 0)
+AND
+IsEnemy((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _Player, 0)
+AND
+QRY_StartDialog_Fixed((DIALOGRESOURCE)SC_GAMEPLAY_TavernGuard_78a6aab7-93d9-4176-ab03-7472f7e17555, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _Player)
+THEN
+DB_NOOP(1);
 //END_REGION
 
 //REGION The guard's key
@@ -147,6 +169,7 @@ THEN
 DB_SC_GAMEPLAY_HiddenButtonFound(1);
 SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
 SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
+PROC_PlayPerceptionRevealEffect((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, "SC_GAMEPLAY_HiddenButton_Revealed");   // base-game highlight, e.g. Act1_DEN_Apprentice.txt line 1252
 SetFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c, NULL_00000000-0000-0000-0000-000000000000, 0, 1);   // global flag: object must be NULL
 
 IF

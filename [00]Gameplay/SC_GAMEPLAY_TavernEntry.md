@@ -13,7 +13,10 @@ PtM technical skillcheck, Gameplay task. Branch `feature/TavernGuardEntry`. Auth
 | Intimidate | Pick the **[Intimidation]** line, pass DC 10 | Dialog sets `SC_GAMEPLAY_TavernGuard_GaveKey`. Osiris moves the key from the guard's inventory to the player. The key's `Key` string matches the door lock. |
 | Force | Fail the Intimidation check | Dialog sets `SC_GAMEPLAY_TavernGuard_Hostile`. Osiris makes the guard hostile and starts combat. The key is in his inventory, so loot it (or pickpocket it before talking). |
 | Lockpick | Use thieves' tools on the door | The door has lock DC 18 (`Act1_VeryHard`). Possible, but hard on purpose. |
-| Discreet | Walk the alley along the west wall | An event trigger asks for a passive Perception roll (DC 10). On success Osiris reveals a hidden button. Pressing it unlocks the front door. |
+| Discreet | Walk the alley along the west wall | An event trigger asks for a passive Perception roll (DC 10). On success Osiris reveals a hidden button (with the base-game Perception highlight). Pressing it unlocks the front door. |
+
+Trying the locked front door calls Brannoc over: a failed `UseFinished` on the door starts his dialog with that player
+(unless he is dead, fighting, or already hostile to them), so nobody misses that the door is guarded.
 
 The side door (west wall) and the back door (north wall) are locked with a key that does not exist. Like the front
 door they can still be lockpicked at DC 18 (thieves' tools are BG3's universal fallback), but there is no free way
@@ -101,7 +104,8 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 ### Hidden button
 - Item `SC_GAMEPLAY_HiddenButton_TavernSide` (`1ff1073a-4f00-4669-b2ad-219adc6c296c`), root template `SC_GAMEPLAY_HiddenButton_TavernSide` (child of `PUZ_GEN_Button_A`, same visual and physics as the integration branch button), on the west wall. Hidden with `SetVisible(0)` and `SetCanInteract(0)` on `LevelGameplayStarted` until it has been found.
 - Event trigger `SC_GAMEPLAY_HiddenButton_PerceptionTrigger` (`cf48cacc-82e6-42ce-8fb2-02a70b50f203`) along that wall. `EnteredTrigger` calls `RequestPassiveRoll(..., "Perception", Act1_Medium)` once per character.
-- `RollResult` success reveals the button. `UseFinished` on the button calls `Unlock(door)`.
+- `RollResult` success reveals the button and plays `PROC_PlayPerceptionRevealEffect` (the base-game highlight, e.g.
+  `Act1_DEN_Apprentice.txt` line 1252). `UseFinished` on the button calls `Unlock(door)`.
 
 ### Osiris
 - Goal `Story/RawFiles/Goals/SC_GAMEPLAY_TavernEntry.txt`, parent `__Start`.
@@ -110,7 +114,8 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 - KB: the key (given on `LevelGameplayStarted`, tracked from `TemplateAddedTo`, marked taken on `AddedTo` a player),
   one rule per dialog flag (the guard turns hostile on `DialogEnded` via `PROC_MakeNPCHostile`; relation changes
   made mid-dialog are ignored), then
-  the Perception trigger, the roll result and the button use. A last rule sets
+  the Perception trigger, the roll result and the button use. `UseFinished(player, door, 0)` on the locked door starts
+  the guard's dialog through `QRY_StartDialog_Fixed` (Shared `GLO_Checkpoints.txt` line 273). A last rule sets
   `SC_GAMEPLAY_TavernFrontDoor_Opened` when the front door opens by any route.
 
 ### Journal and map markers
@@ -131,10 +136,23 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
   minimap: the guard (get in / take his key), the door (use the key), the hidden button (press it).
 - `questcategory_prototypes.lsx` adds a "Path to Menzoberranzan: Skill Check" journal category.
 
+### Minimap
+- Box trigger `SC_GAMEPLAY_Tavern_MinimapArea` (`96b04923-2498-405b-83cb-01e51b701cfb`, Shared `BoxTrigger` template) covers the tavern and the street around it.
+  The MoonGlasses Minimap Renderer only accepts Area, Region, Room or Floor triggers; this is the level's map area.
+- The rendered map is **not in git**: the repo `.gitignore` excludes `**/Minimaps/*`, `**/[PAK]_Minimaps/*`,
+  `**/WorldMap/*` and `MinimapAtlas.mmxml`, the same way it excludes the AI grid. To render it after cloning:
+  editor mode → toolbar compass (Minimap Renderer) → select `SC_GAMEPLAY_Tavern_MinimapArea` in the World Outliner → **Add selected
+  trigger** → select it in the list → MinPxPerUnit 20 → **Save and Render Selected**. It takes a few seconds, then a
+  background virtual-texture build. Restart the Toolkit and the minimap shows the tavern with the quest markers.
+- The virtual-texture build needs the Visual C++ 2013 x64 runtime (`vcomp120.dll`, used by the Toolkit's
+  `FreeImage.dll`). Without it, `MoonGlasses/Logs/harmony.log` says "Couldn't load GrimWrapperCPP.dll"
+  and the minimap stays black.
+
 ### Debug goal (test tooling, not gameplay, OFF by default)
 The demo video's Force clip used the commented-out `Demo` region (kills Brannoc 3 s into combat) to skip the fight.
 `SC_GAMEPLAY_TavernEntry_Debug` does nothing until you opt in. Uncomment `DB_SC_GAMEPLAY_DebugSpawn(...)` in its INIT to start
-next to the guard, and `DB_SC_GAMEPLAY_Debug(1)` for DebugText traces of the dialog lifecycle and every quest flag.
+next to the guard (it also strips any tavern key the party kept from an earlier run: a level reload resets the level, not
+the party), and `DB_SC_GAMEPLAY_Debug(1)` for DebugText traces of the dialog lifecycle and every quest flag.
 With Script Extender, the TextEvents `sc_door`, `sc_wall`, `sc_reset` and `sc_debug_on`/`sc_debug_off` also work.
 Safe to delete before merging: the gameplay goal does not depend on it.
 
@@ -145,6 +163,8 @@ Safe to delete before merging: the gameplay goal does not depend on it.
    Intimidation failure: combat, loot the key from the body.
 4. Reload level. Walk along the west wall: Perception roll, the "Loose Brick" button appears, press it, door unlocks.
 5. Open the journal (J): "Get into the Lucky Tankard" tracks each route and completes when the door opens.
+6. Reload level. Click the locked front door before talking to Brannoc: he starts his dialog.
+7. With the minimap rendered (see Minimap), the minimap and map (M) show the tavern and pin the current objective.
 
 Toolkit gotchas that look like bugs in this content but aren't:
 - Close the story editor's "BUILD SUCCESS" window before entering game mode. While it is open, NPC dialogs start

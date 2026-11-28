@@ -40,6 +40,17 @@ GetHostCharacter(_H)
 THEN
 TeleportToPosition(_H, _X, _Y, _Z, "", 1, 1, 1, 1, 1);
 
+// Test hygiene: a level reload resets the level, not the party, so a key looted in an earlier run would still be in
+// someone's Keychain and open the door. Strip every tavern key from the party so each run starts clean.
+IF
+TimerFinished("SC_GAMEPLAY_DebugSpawn")
+AND
+DB_SC_GAMEPLAY_DebugSpawn(_, _, _)
+AND
+DB_Players(_P)
+THEN
+TemplateRemoveFromParty((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, _P, 10);
+
 IF
 TextEvent("sc_door")
 AND
