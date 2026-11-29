@@ -36,10 +36,9 @@ round the guard.
   up to four chances. If everyone fails, the button stays hidden, but the dialog and the key routes still work, so
   nothing softlocks.
 - **Every route leaves the world consistent.** Whichever way the door opens, `SC_GAMEPLAY_TavernFrontDoor_Opened` completes the journal
-  quest. The locks live in the level data. The key and the button's hidden state are re-applied on
-  `LevelGameplayStarted`: a level load resets the guard's inventory to the level data (the key made last time is
-  gone, so there is never a second copy), and `DB_SC_GAMEPLAY_KeyTaken` / `DB_SC_GAMEPLAY_HiddenButtonFound` stop a
-  taken key or a found button from coming back.
+  quest. The locks live in the level data. The key is a single placed level item, and it and the button's hidden
+  state are re-applied on `LevelGameplayStarted`: a level load puts level items back where the level data has them,
+  and `DB_SC_GAMEPLAY_KeyTaken` / `DB_SC_GAMEPLAY_HiddenButtonFound` stop a taken key or a found button from coming back.
 
 ### Naming
 Assets, flags, DBs and goals use the `SC_` prefix of this skillcheck repo (the integration sample on
@@ -74,7 +73,10 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 - Stats entry `SC_GAMEPLAY_TavernGuard` (`Public/.../Stats/Generated/Data/Character.txt`, editor copy in `Editor/.../Stats/Stats/Character.stats`),
   `using "CHA_Bandit_Human_Melee"`: Level 3, Strength 16, Dexterity 12, Constitution 14, Intelligence 10, Wisdom 13, Charisma 8, Vitality 30, Armor 16.
   In game the Examine sheet shows **AC 17**: worn equipment (scale mail + shield) sets the real AC, and `Armor 16` is only the stat block's fallback.
-- The guard carries the door key. Osiris gives it to him with `TemplateAddTo` on `LevelGameplayStarted` (an item made in INIT does not survive the level load), so it drops on death and can be pickpocketed.
+- The guard carries the door key `SC_GAMEPLAY_Key_TavernFrontDoor` (`55d4a746-ffe8-4e47-90ab-86830eafd097`), a **level item** placed at his feet, so it has a fixed
+  UUID any goal can reference. Osiris moves it into his inventory with `ToInventory` on `LevelGameplayStarted` (a level
+  load puts level items back where the level data has them, which would undo a move made in INIT). It drops on death
+  and can be pickpocketed.
 
 ### Dialog
 - `Story/Dialogs/SC_GAMEPLAY_TavernGuard.lsj` (editor), `Story/DialogsBinary/SC_GAMEPLAY_TavernGuard.lsf` (compiled), DialogBank resource `78a6aab7-93d9-4176-ab03-7472f7e17555`.
@@ -102,20 +104,22 @@ category goal yet; moving them under one is a one-line `ParentTargetEdge` change
 ### Locked door and key
 - Front door `91e2f5fa-0be3-4f95-b23b-61c68a4965cb` gets `Key = SC_GAMEPLAY_TavernFrontDoor` and `LockDifficultyClassID = Act1_VeryHard (18)`. The side and back doors get `Key = SC_GAMEPLAY_NoKey` (no such key exists) and the same DC. All three locks live in the level data: a level reload resets level objects, so an Osiris `Lock()` in INIT would be lost.
 - Key root template `SC_GAMEPLAY_Key_TavernFrontDoor` (`def0bf10-6dbc-42d0-9fe6-b5630e284345`), child of `PUZ_GEN_Key_Silver_A`, with `Key = SC_GAMEPLAY_TavernFrontDoor` and `IsKey`.
+  The level item `55d4a746-ffe8-4e47-90ab-86830eafd097` uses it.
 
 ### Hidden button
-- Item `SC_GAMEPLAY_HiddenButton_TavernSide` (`1ff1073a-4f00-4669-b2ad-219adc6c296c`), root template `SC_GAMEPLAY_HiddenButton_TavernSide` (child of `PUZ_GEN_Button_A`, same visual and physics as the integration branch button), on the west wall. Hidden with `SetVisible(0)` and `SetCanInteract(0)` on `LevelGameplayStarted` until it has been found.
+- Item `SC_GAMEPLAY_HiddenButton_TavernSide` (`1ff1073a-4f00-4669-b2ad-219adc6c296c`), root template `SC_GAMEPLAY_HiddenButton_TavernSide` (child of `PUZ_GEN_Button_A`, same visual and physics as the integration branch button), on the west wall. Taken off stage with `SetOnStage(0)` on `LevelGameplayStarted` until it has been found.
 - Event trigger `SC_GAMEPLAY_HiddenButton_PerceptionTrigger` (`cf48cacc-82e6-42ce-8fb2-02a70b50f203`) along that wall. `EnteredTrigger` calls `RequestPassiveRoll(..., "Perception", Act1_Medium)` once per character.
-- `RollResult` success reveals the button and plays `PROC_PlayPerceptionRevealEffect` (the base-game highlight, e.g.
+- `RollResult` success puts the button back on stage (`SetOnStage(1)`) and plays `PROC_PlayPerceptionRevealEffect` (the base-game highlight, e.g.
   `Act1_DEN_Apprentice.txt` line 1252). `UseFinished` on the button calls `Unlock(door)`.
 
 ### Osiris
 - Goal `Story/RawFiles/Goals/SC_GAMEPLAY_TavernEntry.txt`, parent `__Start`.
 - INIT: `PROC_TriggerRegisterForPlayers` on the Perception trigger
   (without it `EnteredTrigger` never fires for the party).
-- KB: the key (given on `LevelGameplayStarted`, tracked from `TemplateAddedTo`, marked taken on `AddedTo` a player),
-  one rule per dialog flag (the guard turns hostile on `DialogEnded` via `PROC_MakeNPCHostile`; relation changes
-  made mid-dialog are ignored), then
+- INIT also declares every DB the goal uses, with a comment per column (empty ones via the base-game NULL-fact idiom).
+- KB: the key (moved to the guard on `LevelGameplayStarted`, marked taken on `AddedTo` a player),
+  one rule per dialog flag (the guard turns hostile on `DialogEnded`: `DialogGetInvolvedPlayer` + `GetFlag` on the
+  Hostile flag, then `PROC_MakeNPCHostile`; relation changes made mid-dialog are ignored), then
   the Perception trigger, the roll result and the button use. `UseFinished(player, door, 0)` on the locked door starts
   the guard's dialog through `QRY_StartDialog_Fixed` (Shared `GLO_Checkpoints.txt` line 273). A last rule sets
   `SC_GAMEPLAY_TavernFrontDoor_Opened` when the front door opens by any route.
@@ -176,8 +180,8 @@ Toolkit gotchas that look like bugs in this content but aren't:
 - A story build doesn't reach the running session: use File > Reload level and story, then File > Reload level.
 - The first game-mode session after File > Reload level and story can also start dialogs without UI. Leave game
   mode, File > Reload level, and enter game mode again before talking to anyone.
-- Keys land in the holder's Keychain, which `GetItemByTemplateInInventory` doesn't search. The goal stores the key
-  instance from `TemplateAddedTo` in `DB_SC_GAMEPLAY_TavernKey` and moves that.
+- Keys land in the holder's Keychain, which `GetItemByTemplateInInventory` doesn't search. Placing the key as a level
+  item avoids looking it up at all: the goal names its UUID directly.
 
 ## Notes
 - The level's AI grid is not in git (`.gitignore` excludes `aigrid*.data`). After cloning, regenerate it in the AIGrid

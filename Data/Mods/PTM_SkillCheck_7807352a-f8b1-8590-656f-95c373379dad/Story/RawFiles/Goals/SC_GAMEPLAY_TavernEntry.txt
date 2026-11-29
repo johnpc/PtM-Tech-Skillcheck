@@ -35,7 +35,21 @@ INITSECTION
 //REGION Setup: listen to the Perception trigger. Both doors are locked in the level data (Key + lockpick DC); the key
 // and the hidden button are set up on LevelGameplayStarted in the KB, because a level (re)load resets level objects.
 PROC_TriggerRegisterForPlayers((TRIGGER)S_SC_GAMEPLAY_HiddenButton_PerceptionTrigger_cf48cacc-82e6-42ce-8fb2-02a70b50f203);
+//END_REGION
+
+//REGION Data: every DB this goal uses. Empty ones are declared with a NULL fact and retracted (base-game idiom,
+// e.g. Act1_DEN_DruidAttack.txt), so the data model reads at a glance and nothing is auto-defined.
+// DB_SC_GAMEPLAY_TavernDoor(ITEM)              the Lucky Tankard front door
 DB_SC_GAMEPLAY_TavernDoor((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb);
+// DB_SC_GAMEPLAY_KeyTaken(INTEGER)             1 once a player holds the key, so a level reload doesn't hand it back
+DB_SC_GAMEPLAY_KeyTaken(0);
+NOT DB_SC_GAMEPLAY_KeyTaken(0);
+// DB_SC_GAMEPLAY_HiddenButtonFound(INTEGER)    1 once the button is revealed (it stays on stage after a reload)
+DB_SC_GAMEPLAY_HiddenButtonFound(0);
+NOT DB_SC_GAMEPLAY_HiddenButtonFound(0);
+// DB_SC_GAMEPLAY_HiddenButtonRolled(CHARACTER) party members who already made the passive Perception roll
+DB_SC_GAMEPLAY_HiddenButtonRolled((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
+NOT DB_SC_GAMEPLAY_HiddenButtonRolled((CHARACTER)NULL_00000000-0000-0000-0000-000000000000);
 //END_REGION
 
 //REGION Journal: flag -> quest step (handled by Shared _Global_JournalHelper.txt, PROC_QuestDef_QuestUpdate)
@@ -79,36 +93,19 @@ DB_NOOP(1);
 //END_REGION
 
 //REGION The guard's key
-// Given on LevelGameplayStarted, not in INIT: an item created during INIT doesn't survive the level (re)load, and the
-// stored handle then points at nothing ("is neither a character nor an item"). Remove-then-add keeps exactly one key
-// on the guard until a player holds it.
+// The key is a level item with a fixed UUID, so any goal can name it. ToInventory runs on
+// LevelGameplayStarted, not in INIT: a level (re)load (the Toolkit's File > Reload level) puts level items back where
+// the level data has them, which would undo an INIT move. Same pattern as Gogo-Fogo's fork (ToInventory of a placed key).
 IF
 LevelGameplayStarted("GAMEPLAY_Tavern", _)
 AND
 NOT DB_SC_GAMEPLAY_KeyTaken(1)
 THEN
-TemplateRemoveFrom((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1);
-TemplateAddTo((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1, 0);
+ToInventory((ITEM)S_SC_GAMEPLAY_Key_TavernFrontDoor_55d4a746-ffe8-4e47-90ab-86830eafd097, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1, 0, 0);
 
-// Remember the key instance. GetItemByTemplateInInventory can't find it later: keys go into the holder's Keychain
-// sub-container, and that query only searches the top-level inventory (returns undef).
+// Handed over (Intimidation success), looted from the body or pickpocketed: a player now holds it.
 IF
-TemplateAddedTo((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, _Key, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _)
-AND
-DB_SC_GAMEPLAY_TavernKey(_Old)
-THEN
-NOT DB_SC_GAMEPLAY_TavernKey(_Old);
-
-IF
-TemplateAddedTo((ITEMROOT)SC_GAMEPLAY_Key_TavernFrontDoor_def0bf10-6dbc-42d0-9fe6-b5630e284345, _Key, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _)
-THEN
-DB_SC_GAMEPLAY_TavernKey(_Key);
-
-// Handed over (Intimidation success) or looted from the body: either way a player now holds it.
-IF
-AddedTo((ITEM)_Key, (CHARACTER)_Player, _)
-AND
-DB_SC_GAMEPLAY_TavernKey(_Key)
+AddedTo((ITEM)S_SC_GAMEPLAY_Key_TavernFrontDoor_55d4a746-ffe8-4e47-90ab-86830eafd097, (CHARACTER)_Player, _)
 AND
 DB_Players(_Player)
 THEN
@@ -118,25 +115,20 @@ DB_SC_GAMEPLAY_KeyTaken(1);
 //REGION Guard dialog outcomes, continued
 IF
 FlagSet((FLAG)SC_GAMEPLAY_TavernGuard_GaveKey_cf3f8c72-95a1-47a0-9afe-e700d191cb16, _Player, _)
-AND
-DB_SC_GAMEPLAY_TavernKey(_Key)
 THEN
-ToInventory(_Key, _Player, 1, 1, 1);
+ToInventory((ITEM)S_SC_GAMEPLAY_Key_TavernFrontDoor_55d4a746-ffe8-4e47-90ab-86830eafd097, _Player, 1, 1, 1);
 
 // Relation changes made while the dialog is still running are ignored (no RelationChanged, then EnterCombatFailed),
 // so the guard goes hostile when the dialog ends. PROC_MakeNPCHostile (Shared _Attitude.txt) is what the base game's
 // TemporaryHostilityAfterDialog flag uses: it sets a temporary hostile relation and the engine then starts combat.
+// No bridge DB: when the dialog ends, ask who was in it and whether the failed-threat flag is set on them.
 IF
-FlagSet((FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a45a10, _Player, _)
-THEN
-DB_SC_GAMEPLAY_GuardAttacks((CHARACTER)_Player);
-
-IF
-DialogEnded((DIALOGRESOURCE)SC_GAMEPLAY_TavernGuard_78a6aab7-93d9-4176-ab03-7472f7e17555, _)
+DialogEnded((DIALOGRESOURCE)SC_GAMEPLAY_TavernGuard_78a6aab7-93d9-4176-ab03-7472f7e17555, _Instance)
 AND
-DB_SC_GAMEPLAY_GuardAttacks(_Player)
+DialogGetInvolvedPlayer(_Instance, 1, (CHARACTER)_Player)
+AND
+GetFlag((FLAG)SC_GAMEPLAY_TavernGuard_Hostile_3e5321f2-7586-4c09-96dd-02d4e3a45a10, _Player, 1)
 THEN
-NOT DB_SC_GAMEPLAY_GuardAttacks(_Player);
 PROC_MakeNPCHostile((CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, _Player);
 //END_REGION
 
@@ -146,8 +138,7 @@ LevelGameplayStarted("GAMEPLAY_Tavern", _)
 AND
 NOT DB_SC_GAMEPLAY_HiddenButtonFound(1)
 THEN
-SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
-SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
+SetOnStage((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);   // off stage = not drawn, not clickable, no Alt label
 
 IF
 EnteredTrigger(_Char, (TRIGGER)S_SC_GAMEPLAY_HiddenButton_PerceptionTrigger_cf48cacc-82e6-42ce-8fb2-02a70b50f203)
@@ -167,8 +158,7 @@ AND
 NOT DB_SC_GAMEPLAY_HiddenButtonFound(1)
 THEN
 DB_SC_GAMEPLAY_HiddenButtonFound(1);
-SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
-SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
+SetOnStage((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 1);
 PROC_PlayPerceptionRevealEffect((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, "SC_GAMEPLAY_HiddenButton_Revealed");   // base-game highlight, e.g. Act1_DEN_Apprentice.txt line 1252 (idea seen in the janLalawa, okosi3, KuroKat and KorobeiJT forks)
 SetFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571f6c, NULL_00000000-0000-0000-0000-000000000000, 0, 1);   // global flag: object must be NULL
 

@@ -13,7 +13,10 @@ INITSECTION
 // Without it, add the DB_SC_GAMEPLAY_DebugSpawn fact below to teleport the host next to the guard when game mode
 // starts, and DB_SC_GAMEPLAY_Debug(1) for DebugText traces. Both ship OFF: this goal does nothing until you opt in.
 DB_SC_GAMEPLAY_DebugSpawn(0.0, 0.0, 0.0); NOT DB_SC_GAMEPLAY_DebugSpawn(0.0, 0.0, 0.0);   // declares the DB, left empty (no "Auto-define" warning); opt in with DB_SC_GAMEPLAY_DebugSpawn(52.5, 0.0, -46.0);
-// DB_SC_GAMEPLAY_Debug(1);
+// DB_SC_GAMEPLAY_Debug(INTEGER): 1 = DebugText traces on. Declared empty; opt in with DB_SC_GAMEPLAY_Debug(1);
+DB_SC_GAMEPLAY_Debug(0);
+NOT DB_SC_GAMEPLAY_Debug(0);
+// DB_SC_GAMEPLAY_DebugFlag(FLAG): the quest flags the traces report on
 DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_Met_2100f6d7-2741-4103-9d99-d1abd5fcc251);
 DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_LetIn_1655ce3b-ebf2-4fdb-b6b3-78674aaa914e);
 DB_SC_GAMEPLAY_DebugFlag((FLAG)SC_GAMEPLAY_TavernGuard_GaveKey_cf3f8c72-95a1-47a0-9afe-e700d191cb16);
@@ -87,8 +90,8 @@ ClearFlag((FLAG)SC_GAMEPLAY_HiddenButton_Found_f4ce10f3-05a3-46db-a8e2-e42200571
 ClearFlag((FLAG)SC_GAMEPLAY_TavernFrontDoor_Opened_455ededc-4640-44ed-bef1-7091bb35ac8f, NULL_00000000-0000-0000-0000-000000000000, 0, 0);
 NOT DB_SC_GAMEPLAY_HiddenButtonFound(1);
 NOT DB_SC_GAMEPLAY_KeyTaken(1);
-SetVisible((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
-SetCanInteract((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
+SetOnStage((ITEM)S_SC_GAMEPLAY_HiddenButton_TavernSide_1ff1073a-4f00-4669-b2ad-219adc6c296c, 0);
+ToInventory((ITEM)S_SC_GAMEPLAY_Key_TavernFrontDoor_55d4a746-ffe8-4e47-90ab-86830eafd097, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1, 0, 0);
 Close((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb);
 Lock((ITEM)S_SC_GAMEPLAY_TavernFrontDoor_91e2f5fa-0be3-4f95-b23b-61c68a4965cb, "SC_GAMEPLAY_TavernFrontDoor");
 
@@ -99,21 +102,6 @@ DB_SC_GAMEPLAY_HiddenButtonRolled(_Char)
 THEN
 NOT DB_SC_GAMEPLAY_HiddenButtonRolled(_Char);
 
-IF
-TextEvent("sc_reset")
-AND
-DB_SC_GAMEPLAY_GuardAttacks(_Char)
-THEN
-NOT DB_SC_GAMEPLAY_GuardAttacks(_Char);
-
-IF
-TextEvent("sc_reset")
-AND
-GetHostCharacter(_H)
-AND
-DB_SC_GAMEPLAY_TavernKey(_Key)
-THEN
-ToInventory(_Key, (CHARACTER)S_SC_GAMEPLAY_TavernGuard_Brannoc_15e88c32-bba7-4ed1-9cb7-aebc03fe8f1e, 1, 0, 0);
 //END_REGION
 
 //REGION Traces
